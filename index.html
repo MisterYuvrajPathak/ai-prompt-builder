@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Prompt Builder — turn a rough idea into a strong prompt</title>
+<meta name="description" content="Free prompt builder for ChatGPT, Claude and Gemini: role, task, context, format and constraints in one clean prompt.">
+<style>body{font-family:system-ui,sans-serif;background:#0b0e17;color:#eef2ff;margin:0;padding:24px}main{max-width:720px;margin:auto}label{display:block;margin:14px 0 6px;color:#a5b4fc}input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #26304d;background:#131a2e;color:#fff;box-sizing:border-box}button{margin-top:16px;padding:12px 20px;border:0;border-radius:10px;background:linear-gradient(90deg,#6366f1,#a855f7);color:#fff;font-weight:700;cursor:pointer}pre{white-space:pre-wrap;background:#131a2e;padding:16px;border-radius:12px;margin-top:18px}</style></head>
+<body><main><h1>🤖 AI Prompt Builder</h1><p>Weak prompt, weak answer. Fill five boxes — get one strong prompt for ChatGPT, Claude or Gemini.</p>
+<label>Role — who should the AI act as?</label><input id="role" value="an expert short-form video scriptwriter">
+<label>Task — what exactly should it do?</label><textarea id="task" rows="2">Write a 45-second script about a hidden phone setting</textarea>
+<label>Context — audience, background, limits of knowledge</label><textarea id="ctx" rows="2">Audience: Indian viewers, Hinglish. Beginner-friendly, no jargon.</textarea>
+<label>Format</label><select id="fmt"><option>Hook → 3 points → verdict</option><option>Bullet list</option><option>Step-by-step</option><option>Table</option><option>Short paragraph</option></select>
+<label>Constraints — what to avoid / must include</label><input id="con" value="Under 120 words. No hype. One clear verdict at the end.">
+<button onclick="build()">Build my prompt</button><pre id="out"></pre>
+<script>function build(){const v=id=>document.getElementById(id).value.trim();
+document.getElementById('out').textContent=`Act as ${v('role')}.\n\nTask: ${v('task')}\n\nContext: ${v('ctx')}\n\nFormat: ${v('fmt')}\n\nConstraints: ${v('con')}\n\nBefore answering, ask me anything important that is missing. Then give the final answer only.`}build();</script>
+</main></body></html>
