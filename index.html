@@ -1,14 +1,232 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Prompt Builder — turn a rough idea into a strong prompt</title>
 <meta name="description" content="Free prompt builder for ChatGPT, Claude and Gemini: role, task, context, format and constraints in one clean prompt.">
-<style>body{font-family:system-ui,sans-serif;background:#0b0e17;color:#eef2ff;margin:0;padding:24px}main{max-width:720px;margin:auto}label{display:block;margin:14px 0 6px;color:#a5b4fc}input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #26304d;background:#131a2e;color:#fff;box-sizing:border-box}button{margin-top:16px;padding:12px 20px;border:0;border-radius:10px;background:linear-gradient(90deg,#6366f1,#a855f7);color:#fff;font-weight:700;cursor:pointer}pre{white-space:pre-wrap;background:#131a2e;padding:16px;border-radius:12px;margin-top:18px}</style></head>
-<body><main><h1>🤖 AI Prompt Builder</h1><p>Weak prompt, weak answer. Fill five boxes — get one strong prompt for ChatGPT, Claude or Gemini.</p>
-<label>Role — who should the AI act as?</label><input id="role" value="an expert short-form video scriptwriter">
-<label>Task — what exactly should it do?</label><textarea id="task" rows="2">Write a 45-second script about a hidden phone setting</textarea>
-<label>Context — audience, background, limits of knowledge</label><textarea id="ctx" rows="2">Audience: Indian viewers, Hinglish. Beginner-friendly, no jargon.</textarea>
-<label>Format</label><select id="fmt"><option>Hook → 3 points → verdict</option><option>Bullet list</option><option>Step-by-step</option><option>Table</option><option>Short paragraph</option></select>
-<label>Constraints — what to avoid / must include</label><input id="con" value="Under 120 words. No hype. One clear verdict at the end.">
-<button onclick="build()">Build my prompt</button><pre id="out"></pre>
+<meta name="theme-color" content="#05070d">
+<meta property="og:title" content="AI Prompt Builder">
+<meta property="og:description" content="Role → Task → Context → Format → Constraints. One strong prompt for ChatGPT, Claude or Gemini.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23818cf8'/%3E%3Cstop offset='1' stop-color='%23c084fc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='%2305070d'/%3E%3Cpath d='M18 22l10 10-10 10M32 44h14' stroke='url(%23g)' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#05070d; --ink:#f5f3ff; --muted:#b3aed6; --faint:#857fae;
+  --accent:#818cf8; --accent-2:#a855f7; --accent-3:#e879f9;
+  --glass:rgba(255,255,255,.045); --glass-2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.10); --radius:20px;
+  --shadow:0 24px 60px rgba(0,0,0,.55),0 4px 16px rgba(0,0,0,.4);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; min-height:100vh; color:var(--ink); background:var(--bg);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  line-height:1.6; overflow-x:hidden;
+}
+body::before,body::after{content:""; position:fixed; inset:0; pointer-events:none; z-index:0}
+body::before{
+  background:
+    radial-gradient(52rem 34rem at 10% -8%, rgba(129,140,248,.24), transparent 62%),
+    radial-gradient(46rem 32rem at 90% 2%, rgba(168,85,247,.22), transparent 62%),
+    radial-gradient(42rem 30rem at 52% 112%, rgba(232,121,249,.14), transparent 64%),
+    linear-gradient(180deg,#0a0819 0%,var(--bg) 46%,#04050b 100%);
+}
+body::after{
+  background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:44px 44px;
+  -webkit-mask-image:radial-gradient(70rem 42rem at 50% 0%,#000 30%,transparent 78%);
+          mask-image:radial-gradient(70rem 42rem at 50% 0%,#000 30%,transparent 78%);
+}
+::selection{background:rgba(168,85,247,.4); color:#fff}
+.wrap{position:relative; z-index:1; max-width:1080px; margin:0 auto; padding:28px 20px 56px}
+
+.brand{display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:56px}
+.brand a{display:inline-flex; align-items:center; gap:10px; color:var(--ink); text-decoration:none; font-weight:700; letter-spacing:-.01em}
+.mark{width:34px; height:34px; border-radius:10px; display:grid; place-items:center; flex:none;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 8px 24px rgba(168,85,247,.4), inset 0 1px 0 rgba(255,255,255,.45)}
+.brand small{display:block; font-weight:500; color:var(--faint); font-size:12px; letter-spacing:.02em}
+.pill{display:inline-flex; align-items:center; gap:8px; padding:7px 13px; border-radius:999px;
+  font-size:12.5px; font-weight:600; letter-spacing:.04em; color:#e9e4ff;
+  background:var(--glass); border:1px solid var(--line);
+  backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px)}
+.pill i{width:7px; height:7px; border-radius:50%; background:var(--accent-3); box-shadow:0 0 12px var(--accent-3)}
+
+.eyebrow{margin:0 0 16px; font-size:12.5px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:#c4b5fd}
+h1{margin:0; font-size:clamp(2.4rem,6.5vw,4rem); line-height:1.04; letter-spacing:-.035em; font-weight:800}
+h1 .grad{background:linear-gradient(92deg,var(--accent) 0%,var(--accent-2) 55%,var(--accent-3) 100%);
+  -webkit-background-clip:text; background-clip:text; color:transparent}
+.lede{margin:20px 0 0; max-width:40rem; font-size:clamp(1.02rem,2.4vw,1.16rem); color:var(--muted)}
+.lede strong{color:var(--ink); font-weight:650}
+.formula{display:flex; flex-wrap:wrap; gap:8px; margin:26px 0 0; padding:0; list-style:none}
+.formula li{padding:7px 13px; border-radius:999px; font-size:13px; font-weight:650; color:#ddd6fe;
+  background:rgba(168,85,247,.10); border:1px solid rgba(168,85,247,.3)}
+.formula li:not(:last-child)::after{content:"→"; margin-left:14px; color:var(--faint); font-weight:500}
+
+.layout{display:grid; grid-template-columns:1.02fr .98fr; gap:22px; align-items:start; margin-top:40px}
+.panel{position:relative; padding:clamp(20px,3.4vw,30px); border-radius:calc(var(--radius) + 6px);
+  background:linear-gradient(180deg,var(--glass-2),var(--glass));
+  border:1px solid transparent; background-clip:padding-box; box-shadow:var(--shadow);
+  backdrop-filter:blur(22px) saturate(150%); -webkit-backdrop-filter:blur(22px) saturate(150%)}
+.panel::before{content:""; position:absolute; inset:-1px; border-radius:inherit; padding:1px; pointer-events:none;
+  background:linear-gradient(160deg,rgba(129,140,248,.55),rgba(255,255,255,.12) 34%,rgba(232,121,249,.42) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor; mask-composite:exclude}
+.panel h2{margin:0 0 4px; font-size:17px; letter-spacing:-.02em}
+.panel .sub{margin:0 0 8px; font-size:13.5px; color:var(--faint)}
+
+.field{margin-top:20px}
+label{display:flex; align-items:baseline; gap:10px; margin-bottom:9px; font-size:14.5px; font-weight:700; letter-spacing:-.01em}
+label .n{font-size:11.5px; font-weight:800; letter-spacing:.14em; color:#c4b5fd;
+  padding:3px 8px; border-radius:7px; background:rgba(168,85,247,.14); border:1px solid rgba(168,85,247,.3)}
+label .q{font-weight:500; color:var(--faint); font-size:13.5px}
+input,textarea,select{width:100%; font:inherit; font-size:15.5px; color:var(--ink);
+  background:rgba(5,4,14,.55); border:1px solid var(--line); border-radius:14px;
+  padding:13px 15px; outline:none; resize:vertical;
+  transition:border-color .25s var(--ease),box-shadow .25s var(--ease),background .25s var(--ease)}
+select{appearance:none; cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M5 9l7 7 7-7' stroke='%23c4b5fd' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 15px center; padding-right:42px}
+select option{background:#12102a; color:var(--ink)}
+input:hover,textarea:hover,select:hover{border-color:rgba(255,255,255,.22)}
+input:focus-visible,textarea:focus-visible,select:focus-visible{border-color:var(--accent-2); background:rgba(5,4,14,.78);
+  box-shadow:0 0 0 4px rgba(168,85,247,.2),0 0 28px rgba(168,85,247,.16)}
+
+button.primary{position:relative; overflow:hidden; width:100%; margin-top:26px;
+  font:inherit; font-size:16px; font-weight:750; letter-spacing:-.01em; color:#fff;
+  border:0; border-radius:14px; padding:16px 26px; cursor:pointer;
+  background:linear-gradient(120deg,#6366f1,var(--accent-2) 60%,#c026d3);
+  box-shadow:0 12px 32px rgba(168,85,247,.42), inset 0 1px 0 rgba(255,255,255,.4);
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease),filter .25s var(--ease)}
+button.primary::after{content:""; position:absolute; inset:0; transform:translateX(-130%) skewX(-18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent); transition:transform .7s var(--ease)}
+button.primary:hover{transform:translateY(-2px); filter:brightness(1.07); box-shadow:0 18px 42px rgba(168,85,247,.5), inset 0 1px 0 rgba(255,255,255,.4)}
+button.primary:hover::after{transform:translateX(130%) skewX(-18deg)}
+button.primary:active{transform:translateY(0) scale(.99)}
+button.primary:focus-visible{outline:none; box-shadow:0 0 0 4px rgba(168,85,247,.4),0 12px 32px rgba(168,85,247,.42)}
+
+.output{position:sticky; top:24px}
+.out-head{display:flex; align-items:center; justify-content:space-between; gap:12px}
+button.copy{font:inherit; font-size:13.5px; font-weight:700; color:#e9e4ff; cursor:pointer;
+  padding:9px 16px; border-radius:11px; background:rgba(168,85,247,.14); border:1px solid rgba(168,85,247,.38);
+  transition:transform .25s var(--ease),background .25s var(--ease),border-color .25s var(--ease)}
+button.copy:hover{transform:translateY(-1px); background:rgba(168,85,247,.24); border-color:rgba(168,85,247,.6)}
+button.copy:active{transform:scale(.97)}
+button.copy:focus-visible{outline:none; box-shadow:0 0 0 4px rgba(168,85,247,.35)}
+pre{margin:18px 0 0; white-space:pre-wrap; overflow-wrap:anywhere;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:14.5px; line-height:1.75; color:#ede9fe;
+  background:rgba(4,3,12,.62); border:1px solid var(--line); border-radius:16px; padding:20px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.out-note{margin:14px 2px 0; font-size:13.5px; color:var(--faint)}
+
+footer{margin-top:52px; padding-top:24px; border-top:1px solid var(--line);
+  display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; font-size:13.5px; color:var(--faint)}
+footer a{color:var(--muted); text-decoration:none; font-weight:600}
+footer a:hover{color:#c4b5fd}
+footer a:focus-visible{outline:2px solid var(--accent-2); outline-offset:3px; border-radius:4px}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .output{position:static}
+}
+@media (max-width:560px){
+  .wrap{padding:22px 16px 44px}
+  .brand{margin-bottom:40px}
+  .pill{display:none}
+  label{flex-wrap:wrap}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none !important; animation:none !important}
+  button.primary:hover,button.copy:hover{transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <a href="https://github.com/MisterYuvrajPathak/ai-prompt-builder" aria-label="AI Prompt Builder on GitHub">
+      <span class="mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7l5 5-5 5M12.5 17.5H20" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span>AI Prompt Builder<small>by Yuvraj Pathak</small></span>
+    </a>
+    <span class="pill"><i aria-hidden="true"></i>Free · No signup · Runs in your browser</span>
+  </header>
+
+  <main>
+    <p class="eyebrow">Prompt engineering, simplified</p>
+    <h1>Weak prompt, weak answer. <span class="grad">Fix the prompt.</span></h1>
+    <p class="lede">Fill five boxes — get <strong>one strong, structured prompt</strong> for ChatGPT, Claude or Gemini. The same 5-part formula behind every prompt in the AI Creator Toolkit.</p>
+    <ul class="formula" aria-label="The five-part prompt formula">
+      <li>Role</li><li>Task</li><li>Context</li><li>Format</li><li>Constraints</li>
+    </ul>
+
+    <div class="layout">
+      <section class="panel" aria-labelledby="build-heading">
+        <h2 id="build-heading">Build it</h2>
+        <p class="sub">Your prompt updates live as you type.</p>
+
+        <div class="field">
+          <label for="role"><span class="n">01</span>Role <span class="q">— who should the AI act as?</span></label>
+          <input id="role" value="an expert short-form video scriptwriter" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="task"><span class="n">02</span>Task <span class="q">— what exactly should it do?</span></label>
+          <textarea id="task" rows="2">Write a 45-second script about a hidden phone setting</textarea>
+        </div>
+
+        <div class="field">
+          <label for="ctx"><span class="n">03</span>Context <span class="q">— audience, background, limits of knowledge</span></label>
+          <textarea id="ctx" rows="2">Audience: Indian viewers, Hinglish. Beginner-friendly, no jargon.</textarea>
+        </div>
+
+        <div class="field">
+          <label for="fmt"><span class="n">04</span>Format <span class="q">— how should the answer be shaped?</span></label>
+          <select id="fmt"><option>Hook → 3 points → verdict</option><option>Bullet list</option><option>Step-by-step</option><option>Table</option><option>Short paragraph</option></select>
+        </div>
+
+        <div class="field">
+          <label for="con"><span class="n">05</span>Constraints <span class="q">— what to avoid / must include</span></label>
+          <input id="con" value="Under 120 words. No hype. One clear verdict at the end." autocomplete="off">
+        </div>
+
+        <button type="button" class="primary" onclick="build()">Build my prompt</button>
+      </section>
+
+      <section class="panel output" aria-labelledby="out-heading">
+        <div class="out-head">
+          <h2 id="out-heading">Your prompt</h2>
+          <button type="button" class="copy" id="copyBtn" aria-live="polite">Copy prompt</button>
+        </div>
+        <pre id="out" aria-label="Generated prompt"></pre>
+        <p class="out-note">Paste it into ChatGPT, Claude or Gemini. It ends by asking the AI to surface anything important that is missing — before it answers.</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <span>Built by <a href="https://github.com/MisterYuvrajPathak">Yuvraj Pathak</a> — independent freelance developer (UI/UX, web tools, AI products).</span>
+    <span>MIT licensed · <a href="https://instagram.com/yuvrajpathak.ai">@yuvrajpathak.ai</a></span>
+  </footer>
+</div>
+
 <script>function build(){const v=id=>document.getElementById(id).value.trim();
-document.getElementById('out').textContent=`Act as ${v('role')}.\n\nTask: ${v('task')}\n\nContext: ${v('ctx')}\n\nFormat: ${v('fmt')}\n\nConstraints: ${v('con')}\n\nBefore answering, ask me anything important that is missing. Then give the final answer only.`}build();</script>
-</main></body></html>
+document.getElementById('out').textContent=`Act as ${v('role')}.\n\nTask: ${v('task')}\n\nContext: ${v('ctx')}\n\nFormat: ${v('fmt')}\n\nConstraints: ${v('con')}\n\nBefore answering, ask me anything important that is missing. Then give the final answer only.`}build();
+['role','task','ctx','fmt','con'].forEach(id=>document.getElementById(id).addEventListener('input',build));
+document.getElementById('copyBtn').addEventListener('click',async e=>{
+  const btn=e.currentTarget, text=document.getElementById('out').textContent;
+  try{await navigator.clipboard.writeText(text); btn.textContent='Copied ✓';}
+  catch(_){const r=document.createRange(); r.selectNodeContents(document.getElementById('out'));
+    const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent='Selected — press Ctrl+C';}
+  setTimeout(()=>btn.textContent='Copy prompt',2200);
+});</script>
+</body>
+</html>
